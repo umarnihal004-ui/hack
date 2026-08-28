@@ -1,0 +1,254 @@
+{% extends "base.html" %}
+{% block title %}Upload Document{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow">
+            <div class="card-header py-3">
+                <h4 class="mb-0 fw-semibold"><i class="bi bi-cloud-arrow-up me-2"></i> Document Upload & Verification</h4>
+            </div>
+            <div class="card-body p-4">
+                <form id="uploadForm" enctype="multipart/form-data">
+                    <div class="upload-area mb-4" id="dropZone">
+                        <i class="bi bi-file-earmark-pdf upload-icon"></i>
+                        <h4 class="fw-bold mb-2">Drag & Drop your document here</h4>
+                        <p class="text-muted mb-4">Supports PDF, JPG, PNG, WEBP (Max 16MB)</p>
+                        <input type="file" id="fileInput" name="document" class="d-none" accept=".pdf,.jpg,.jpeg,.png,.webp">
+                        <button type="button" class="btn btn-outline-primary px-4" onclick="document.getElementById('fileInput').click()">
+                            Browse Files
+                        </button>
+                    </div>
+
+                    <div id="filePreview" class="d-none mb-4 p-3 bg-dark rounded border border-secondary d-flex justify-content-between align-items-center">
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-file-earmark-image text-primary fs-3 me-3"></i>
+                            <div>
+                                <h6 class="mb-0 fw-semibold" id="fileName">document.pdf</h6>
+                                <small class="text-muted" id="fileSize">2.4 MB</small>
+                            </div>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-outline-danger" id="removeFileBtn">
+                            <i class="bi bi-x-lg"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="text-center">
+                        <button type="submit" class="btn btn-primary btn-lg px-5 fw-bold" id="verifyBtn" disabled>
+                            Start AI Verification <i class="bi bi-shield-check ms-1"></i>
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Processing UI (Hidden by default) -->
+                <div id="processingUI" class="d-none mt-5">
+                    <h5 class="text-center mb-4 fw-bold">Multi-Layer Forensic Analysis in Progress...</h5>
+                    
+                    <div class="progress mb-4" style="height: 10px;">
+                        <div id="progressBar" class="progress-bar progress-bar-striped progress-bar-animated bg-primary" role="progressbar" style="width: 0%"></div>
+                    </div>
+                    
+                    <ul class="list-group list-group-flush bg-transparent" id="progressList">
+                        <li class="list-group-item bg-transparent text-light border-secondary d-flex align-items-center step-pending" id="step1">
+                            <i class="bi bi-circle me-3 fs-5 step-icon"></i> <span>Document validation and classification</span>
+                        </li>
+                        <li class="list-group-item bg-transparent text-light border-secondary d-flex align-items-center step-pending" id="step2">
+                            <i class="bi bi-circle me-3 fs-5 step-icon"></i> <span>Image quality check and preprocessing</span>
+                        </li>
+                        <li class="list-group-item bg-transparent text-light border-secondary d-flex align-items-center step-pending" id="step3">
+                            <i class="bi bi-circle me-3 fs-5 step-icon"></i> <span>OCR and text extraction</span>
+                        </li>
+                        <li class="list-group-item bg-transparent text-light border-secondary d-flex align-items-center step-pending" id="step4">
+                            <i class="bi bi-circle me-3 fs-5 step-icon"></i> <span>Image forensics and anomaly detection</span>
+                        </li>
+                        <li class="list-group-item bg-transparent text-light border-secondary d-flex align-items-center step-pending" id="step5">
+                            <i class="bi bi-circle me-3 fs-5 step-icon"></i> <span>QR/Barcode and Issuer verification</span>
+                        </li>
+                        <li class="list-group-item bg-transparent text-light border-secondary d-flex align-items-center step-pending" id="step6">
+                            <i class="bi bi-circle me-3 fs-5 step-icon"></i> <span>Evidence fusion and risk scoring</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+        const filePreview = document.getElementById('filePreview');
+        const fileName = document.getElementById('fileName');
+        const fileSize = document.getElementById('fileSize');
+        const removeFileBtn = document.getElementById('removeFileBtn');
+        const verifyBtn = document.getElementById('verifyBtn');
+        const uploadForm = document.getElementById('uploadForm');
+        const processingUI = document.getElementById('processingUI');
+        const progressBar = document.getElementById('progressBar');
+
+        // Prevent default drag behaviors
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, preventDefaults, false);
+            document.body.addEventListener(eventName, preventDefaults, false);
+        });
+
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
+        // Highlight drop zone
+        ['dragenter', 'dragover'].forEach(eventName => {
+            dropZone.addEventListener(eventName, () => dropZone.classList.add('dragover'), false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, () => dropZone.classList.remove('dragover'), false);
+        });
+
+        // Handle drop
+        dropZone.addEventListener('drop', function(e) {
+            const dt = e.dataTransfer;
+            const files = dt.files;
+            handleFiles(files);
+        });
+
+        // Handle file select
+        fileInput.addEventListener('change', function() {
+            handleFiles(this.files);
+        });
+
+        function handleFiles(files) {
+            if (files.length > 0) {
+                const file = files[0];
+                
+                // Validate file type
+                const validTypes = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'];
+                if (!validTypes.includes(file.type)) {
+                    alert('Invalid file type. Please upload a PDF, JPG, PNG, or WEBP.');
+                    return;
+                }
+                
+                // Validate size (16MB max)
+                if (file.size > 16 * 1024 * 1024) {
+                    alert('File is too large. Maximum size is 16MB.');
+                    return;
+                }
+
+                // File is valid, update input (for drag and drop)
+                if (fileInput.files !== files) {
+                    const dataTransfer = new DataTransfer();
+                    dataTransfer.items.add(file);
+                    fileInput.files = dataTransfer.files;
+                }
+
+                fileName.textContent = file.name;
+                fileSize.textContent = formatBytes(file.size);
+                
+                dropZone.classList.add('d-none');
+                filePreview.classList.remove('d-none');
+                verifyBtn.disabled = false;
+            }
+        }
+
+        removeFileBtn.addEventListener('click', function() {
+            fileInput.value = '';
+            dropZone.classList.remove('d-none');
+            filePreview.classList.add('d-none');
+            verifyBtn.disabled = true;
+        });
+
+        function formatBytes(bytes, decimals = 2) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const dm = decimals < 0 ? 0 : decimals;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i];
+        }
+
+        // Real upload process
+        uploadForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            if (fileInput.files.length === 0) return;
+            
+            // Hide form, show processing
+            uploadForm.querySelector('.upload-area').classList.add('d-none');
+            uploadForm.querySelector('#filePreview').classList.add('d-none');
+            verifyBtn.classList.add('d-none');
+            processingUI.classList.remove('d-none');
+
+            const formData = new FormData();
+            formData.append('document', fileInput.files[0]);
+
+            // Simulate progress UI while uploading/processing
+            simulateProgressUI();
+
+            fetch('/api/upload', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if(data.verification_id) {
+                    // Redirect to real result page when UI animation is somewhat done
+                    setTimeout(() => {
+                        window.location.href = '/result/' + data.verification_id;
+                    }, 4000); // Wait for progress bar animation
+                } else {
+                    alert('Error: ' + data.error);
+                    location.reload();
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('An error occurred during verification.');
+                location.reload();
+            });
+        });
+
+        function simulateProgressUI() {
+            const steps = 6;
+            let currentStep = 1;
+            
+            const interval = setInterval(() => {
+                if (currentStep <= steps) {
+                    // Update progress bar
+                    const percent = (currentStep / steps) * 100;
+                    progressBar.style.width = percent + '%';
+                    
+                    // Mark previous step done if any
+                    if (currentStep > 1) {
+                        const prevEl = document.getElementById(`step${currentStep-1}`);
+                        if(prevEl) {
+                            const icon = prevEl.querySelector('.step-icon');
+                            icon.className = 'bi bi-check-circle-fill text-success me-3 fs-5 step-icon';
+                            prevEl.classList.add('text-muted');
+                        }
+                    }
+                    
+                    // Mark current step active
+                    const currEl = document.getElementById(`step${currentStep}`);
+                    if(currEl) {
+                        const icon = currEl.querySelector('.step-icon');
+                        icon.className = 'spinner-border spinner-border-sm text-primary me-3 step-icon';
+                    }
+                    currentStep++;
+                } else {
+                    clearInterval(interval);
+                    // Mark last step done
+                    const prevEl = document.getElementById(`step6`);
+                    if(prevEl) {
+                        const icon = prevEl.querySelector('.step-icon');
+                        icon.className = 'bi bi-check-circle-fill text-success me-3 fs-5 step-icon';
+                    }
+                }
+            }, 600);
+        }
+    });
+</script>
+{% endblock %}

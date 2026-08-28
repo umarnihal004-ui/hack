@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% block title %}Verification Result{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <a href="/dashboard" class="text-decoration-none text-muted mb-2 d-inline-block"><i class="bi bi-arrow-left"></i> Back to Dashboard</a>
+        <h2 class="fw-bold m-0">Verification Result <span class="text-muted fs-5 ms-2">#{{ verification_id }}</span></h2>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="/report/{{ verification_id }}" class="btn btn-outline-primary"><i class="bi bi-file-earmark-pdf"></i> View Report</a>
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#humanReviewModal"><i class="bi bi-person-check"></i> Final Decision</button>
+    </div>
+</div>
+
+<div class="row viewer-container">
+    <!-- Left Panel: Document View -->
+    <div class="col-lg-7 h-100 mb-4 mb-lg-0">
+        <div class="document-panel p-3 border border-secondary shadow-inner">
+            <!-- Mock Document Image -->
+            <div class="position-relative d-inline-block">
+                <img src="https://via.placeholder.com/800x1100.png?text=Document+Image" class="img-fluid" id="docImage" alt="Document">
+                
+                <!-- Mock Overlays for anomalies -->
+                <div class="overlay-box overlay-red" style="top: 15%; left: 60%; width: 25%; height: 5%;" data-bs-toggle="tooltip" title="Potential text manipulation (ELA mismatch)"></div>
+                <div class="overlay-box overlay-green" style="top: 85%; left: 10%; width: 20%; height: 10%;" data-bs-toggle="tooltip" title="Valid QR Code detected"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Panel: Evidence & Analysis -->
+    <div class="col-lg-5 h-100">
+        <div class="evidence-panel pe-2">
+            
+            <!-- Final Status Card -->
+            <div class="card mb-4 border-warning">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold text-warning mb-0">MANUAL REVIEW REQUIRED</h5>
+                        <div class="score-circle score-medium">45</div>
+                    </div>
+                    <p class="small text-muted mb-0">Risk Score: 45/100 (Higher is safer)</p>
+                </div>
+            </div>
+            
+            <!-- Claude AI Explanation -->
+            <div class="card mb-4 border-info">
+                <div class="card-header bg-info bg-opacity-10 text-info border-info fw-bold d-flex align-items-center">
+                    <i class="bi bi-robot me-2"></i> Explainable AI Summary
+                </div>
+                <div class="card-body">
+                    <p class="small mb-0">The document shows strong structural similarity to the registered template. However, the certificate number extracted via OCR does not match the issuer record in the QR code. Additionally, minor compression artifacts (ELA) were detected near the date region. The document should undergo manual verification to confirm the data mismatch.</p>
+                </div>
+            </div>
+
+            <!-- Evidence Layers -->
+            <h6 class="fw-bold text-muted text-uppercase mb-3">Forensic Evidence Layers</h6>
+            
+            <div class="accordion" id="evidenceAccordion">
+                
+                <!-- OCR & Text -->
+                <div class="accordion-item bg-dark border-secondary">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed bg-dark text-light" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOcr">
+                            <i class="bi bi-fonts me-2 text-primary"></i> OCR & Text Analysis <span class="badge bg-success ms-auto">92/100</span>
+                        </button>
+                    </h2>
+                    <div id="collapseOcr" class="accordion-collapse collapse" data-bs-parent="#evidenceAccordion">
+                        <div class="accordion-body small text-muted">
+                            Text alignment is consistent. No unusual fonts detected. High confidence extraction.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Image Forensics -->
+                <div class="accordion-item bg-dark border-secondary">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button bg-dark text-light" type="button" data-bs-toggle="collapse" data-bs-target="#collapseForensics">
+                            <i class="bi bi-image me-2 text-warning"></i> Image Forensics <span class="badge bg-warning ms-auto">72/100</span>
+                        </button>
+                    </h2>
+                    <div id="collapseForensics" class="accordion-collapse collapse show" data-bs-parent="#evidenceAccordion">
+                        <div class="accordion-body small text-muted">
+                            <ul class="list-unstyled mb-0">
+                                <li class="text-warning"><i class="bi bi-exclamation-triangle me-1"></i> ELA Anomaly detected in region [Date]</li>
+                                <li class="text-success"><i class="bi bi-check me-1"></i> Background noise consistent</li>
+                                <li class="text-success"><i class="bi bi-check me-1"></i> Edge continuity verified</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Issuer Verification -->
+                <div class="accordion-item bg-dark border-secondary">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed bg-dark text-light" type="button" data-bs-toggle="collapse" data-bs-target="#collapseIssuer">
+                            <i class="bi bi-building me-2 text-danger"></i> Issuer Verification <span class="badge bg-danger ms-auto">MISMATCH</span>
+                        </button>
+                    </h2>
+                    <div id="collapseIssuer" class="accordion-collapse collapse" data-bs-parent="#evidenceAccordion">
+                        <div class="accordion-body small text-muted">
+                            Document ID in QR (CERT123) matches database, but extracted Name ("Arun") does not match Issuer Record ("Rahul").
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- Human Review Modal -->
+<div class="modal fade" id="humanReviewModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content bg-dark border-secondary">
+            <div class="modal-header border-secondary">
+                <h5 class="modal-title">Final Human Decision</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form>
+                    <div class="mb-3">
+                        <label class="form-label text-muted">Action</label>
+                        <select class="form-select bg-dark border-secondary text-light">
+                            <option value="verify" class="text-success">Approve / Verified</option>
+                            <option value="flag" class="text-warning" selected>Flag for Investigation</option>
+                            <option value="reject" class="text-danger">Reject / Fake</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-muted">Reviewer Comments</label>
+                        <textarea class="form-control bg-dark border-secondary text-light" rows="3" placeholder="Enter reason for decision..."></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer border-secondary">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary">Save Decision</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+        var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl)
+        })
+    });
+</script>
+{% endblock %}
