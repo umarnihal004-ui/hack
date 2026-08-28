@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DocVerify Universal - Login</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        body {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            background: linear-gradient(135deg, var(--darker-bg) 0%, var(--dark-bg) 100%);
+        }
+        .login-card {
+            width: 100%;
+            max-width: 400px;
+            padding: 2rem;
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+    </style>
+</head>
+<body>
+    <div class="card login-card text-center shadow-lg">
+        <div class="mb-4">
+            <i class="bi bi-shield-check text-primary" style="font-size: 4rem;"></i>
+            <h2 class="fw-bold mt-2 tracking-wide">DocVerify<span class="text-primary">Universal</span></h2>
+            <p class="text-muted small">AI-Powered Document Forensics</p>
+        </div>
+        
+        <form action="/dashboard" method="GET">
+            <div class="mb-3 text-start">
+                <label class="form-label text-muted small">Email Address</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-dark border-secondary"><i class="bi bi-person"></i></span>
+                    <input type="email" class="form-control bg-dark border-secondary text-light" value="admin@demo.com" required>
+                </div>
+            </div>
+            <div class="mb-4 text-start">
+                <label class="form-label text-muted small">Password</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-dark border-secondary"><i class="bi bi-key"></i></span>
+                    <input type="password" class="form-control bg-dark border-secondary text-light" value="password123" required>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">Secure Login <i class="bi bi-arrow-right ms-1"></i></button>
+        </form>
+        <div class="mt-4 pt-3 border-top border-secondary">
+            <p class="text-muted small mb-0">Demo Mode Active. Use default credentials.</p>
+        </div>
+    </div>
+</body>
+</html>

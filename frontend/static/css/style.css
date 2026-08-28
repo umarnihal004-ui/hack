@@ -1,0 +1,146 @@
+:root {
+    --primary-color: #3b82f6;
+    --primary-hover: #2563eb;
+    --success-color: #10b981;
+    --warning-color: #f59e0b;
+    --danger-color: #ef4444;
+    --dark-bg: #0f172a;
+    --darker-bg: #020617;
+    --card-bg: #1e293b;
+    --text-light: #f8fafc;
+    --text-muted: #94a3b8;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background-color: var(--dark-bg);
+    color: var(--text-light);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.tracking-wide {
+    letter-spacing: 0.05em;
+}
+
+/* Custom Cards */
+.card {
+    background-color: var(--card-bg);
+    border: 1px solid #334155;
+    border-radius: 0.75rem;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+}
+
+.card-hover:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+}
+
+.card-header {
+    background-color: rgba(0,0,0,0.2);
+    border-bottom: 1px solid #334155;
+    font-weight: 600;
+}
+
+/* Upload Area */
+.upload-area {
+    border: 2px dashed #475569;
+    border-radius: 1rem;
+    padding: 3rem 2rem;
+    text-align: center;
+    background-color: rgba(30, 41, 59, 0.5);
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.upload-area:hover, .upload-area.dragover {
+    border-color: var(--primary-color);
+    background-color: rgba(59, 130, 246, 0.1);
+}
+
+.upload-icon {
+    font-size: 4rem;
+    color: var(--text-muted);
+    margin-bottom: 1rem;
+    transition: color 0.3s ease;
+}
+
+.upload-area:hover .upload-icon {
+    color: var(--primary-color);
+}
+
+/* Status Badges */
+.badge-verified { background-color: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid #059669; }
+.badge-consistent { background-color: rgba(59, 130, 246, 0.2); color: #60a5fa; border: 1px solid #2563eb; }
+.badge-review { background-color: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid #d97706; }
+.badge-unverified { background-color: rgba(249, 115, 22, 0.2); color: #fb923c; border: 1px solid #ea580c; }
+.badge-risk { background-color: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid #dc2626; }
+.badge-mismatch { background-color: rgba(153, 27, 27, 0.2); color: #fca5a5; border: 1px solid #991b1b; }
+
+/* Custom Progress Bar */
+.progress {
+    background-color: #334155;
+    height: 0.75rem;
+    border-radius: 1rem;
+}
+
+/* Table styles */
+.table-dark {
+    --bs-table-bg: transparent;
+    --bs-table-striped-bg: rgba(255, 255, 255, 0.02);
+    --bs-table-border-color: #334155;
+}
+.table-dark td, .table-dark th {
+    vertical-align: middle;
+}
+
+/* Split Viewer */
+.viewer-container {
+    height: calc(100vh - 120px);
+    overflow: hidden;
+}
+.document-panel {
+    height: 100%;
+    overflow: auto;
+    background-color: #000;
+    position: relative;
+    border-radius: 0.5rem;
+}
+.evidence-panel {
+    height: 100%;
+    overflow-y: auto;
+    padding-right: 0.5rem;
+}
+
+/* Overlays */
+.overlay-box {
+    position: absolute;
+    border: 2px solid;
+    background-color: rgba(255, 255, 255, 0.1);
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+.overlay-box:hover {
+    background-color: rgba(255, 255, 255, 0.3);
+}
+.overlay-red { border-color: #ef4444; background-color: rgba(239, 68, 68, 0.2); }
+.overlay-yellow { border-color: #f59e0b; background-color: rgba(245, 158, 11, 0.2); }
+.overlay-green { border-color: #10b981; background-color: rgba(16, 185, 129, 0.2); }
+
+/* Score Circle */
+.score-circle {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 1.25rem;
+    border: 4px solid;
+}
+.score-high { border-color: var(--success-color); color: var(--success-color); }
+.score-medium { border-color: var(--warning-color); color: var(--warning-color); }
+.score-low { border-color: var(--danger-color); color: var(--danger-color); }

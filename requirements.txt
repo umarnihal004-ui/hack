@@ -1,0 +1,10 @@
+Flask==3.0.3
+Flask-CORS==4.0.0
+SQLAlchemy==2.0.29
+opencv-python==4.9.0.80
+Pillow==10.3.0
+pytesseract==0.3.10
+pyzbar==0.1.9
+anthropic==0.23.0
+python-dotenv==1.0.1
+Werkzeug==3.0.1
