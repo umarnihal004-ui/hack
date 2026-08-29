@@ -1,121 +1,112 @@
 {% extends "base.html" %}
-{% block title %}Verification Report{% endblock %}
+{% block title %}Forensic Report #{{ verification_id }}{% endblock %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4 d-print-none">
-    <a href="/result/{{ verification_id }}" class="text-decoration-none text-muted"><i class="bi bi-arrow-left"></i> Back to Result</a>
-    <button class="btn btn-primary" onclick="window.print()"><i class="bi bi-printer"></i> Print / Save PDF</button>
-</div>
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <a href="/result/{{ verification_id }}" class="text-decoration-none text-muted mb-2 d-inline-block"><i class="bi bi-arrow-left"></i> Back to Result</a>
+            <h2 class="fw-bold m-0">Document Forensic Audit Report</h2>
+            <p class="text-muted small m-0">Verification Identifier: #{{ verification_id }}</p>
+        </div>
+        <button onclick="window.print()" class="btn btn-outline-light"><i class="bi bi-printer me-2"></i> Print / Save PDF Report</button>
+    </div>
 
-<div class="card shadow-lg bg-white text-dark mb-5" id="reportCard" style="max-width: 900px; margin: 0 auto;">
-    <div class="card-body p-5">
-        
-        <!-- Report Header -->
-        <div class="d-flex justify-content-between align-items-start border-bottom pb-4 mb-4">
-            <div>
-                <h2 class="fw-bold text-dark mb-1">DocVerify<span class="text-primary">Universal</span></h2>
-                <h5 class="text-muted">Document Forensic & Authenticity Report</h5>
+    <div class="card bg-dark border-secondary text-light mb-4 shadow">
+        <div class="card-header border-secondary d-flex justify-content-between align-items-center">
+            <h5 class="fw-bold m-0">Executive Summary</h5>
+            <span class="badge fs-6 {% if ver.system_status == 'GENUINE' %}bg-success{% elif ver.system_status == 'HIGH RISK' %}bg-danger{% else %}bg-warning text-dark{% endif %}">
+                {{ ver.system_status or 'PROCESSING' }}
+            </span>
+        </div>
+        <div class="card-body">
+            <div class="row text-center py-2 mb-3 border-bottom border-secondary">
+                <div class="col-md-3">
+                    <h3 class="fw-bold text-success">{{ (ver.trust_score or 70.0)|round(1) }}/100</h3>
+                    <div class="text-muted small">TRUST SCORE</div>
+                </div>
+                <div class="col-md-3">
+                    <h3 class="fw-bold text-danger">{{ (ver.overall_risk_score or 30.0)|round(1) }}/100</h3>
+                    <div class="text-muted small">RISK SCORE</div>
+                </div>
+                <div class="col-md-3">
+                    <h3 class="fw-bold text-primary">{{ ver.issuer_status or 'UNAVAILABLE' }}</h3>
+                    <div class="text-muted small">ISSUER VERIFICATION</div>
+                </div>
+                <div class="col-md-3">
+                    <h3 class="fw-bold text-info">{{ ver.qr_status or 'UNAVAILABLE' }}</h3>
+                    <div class="text-muted small">QR / BARCODE DATA</div>
+                </div>
             </div>
-            <div class="text-end">
-                <p class="mb-0 fw-bold">ID: {{ verification_id }}</p>
-                <p class="text-muted small mb-0">Date: 2026-08-28 14:35 UTC</p>
+            
+            <h6 class="fw-bold text-info mb-2"><i class="bi bi-info-circle me-1"></i> Explainable Forensic Findings</h6>
+            <pre class="small text-light bg-black p-3 rounded border border-secondary" style="white-space: pre-wrap; font-family: inherit;">{{ ver.ai_explanation or 'No explanation recorded.' }}</pre>
+        </div>
+    </div>
+
+    <!-- Forensic Breakdown Table -->
+    <div class="card bg-dark border-secondary text-light mb-4 shadow">
+        <div class="card-header border-secondary">
+            <h5 class="fw-bold m-0">Forensic Signals Breakdown</h5>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-dark table-hover m-0">
+                    <thead>
+                        <tr>
+                            <th>Forensic Layer</th>
+                            <th>Weight</th>
+                            <th>Layer Score</th>
+                            <th>Status / Remarks</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Dual OCR Consistency</td>
+                            <td>15%</td>
+                            <td><span class="badge bg-primary">{{ (ver.ocr_score or 80.0)|round(1) }}</span></td>
+                            <td>Tesseract + EasyOCR field alignment check</td>
+                        </tr>
+                        <tr>
+                            <td>Typography & Font Forensics</td>
+                            <td>10%</td>
+                            <td><span class="badge bg-info">{{ (ver.typography_score or 80.0)|round(1) }}</span></td>
+                            <td>PyMuPDF / FontTools embedded font inspection</td>
+                        </tr>
+                        <tr>
+                            <td>PDF Layer & Structure</td>
+                            <td>10%</td>
+                            <td><span class="badge bg-secondary">{{ (ver.pdf_score or 80.0)|round(1) }}</span></td>
+                            <td>Text/image stream & PDF metadata analysis</td>
+                        </tr>
+                        <tr>
+                            <td>Advanced Image Forensics</td>
+                            <td>15%</td>
+                            <td><span class="badge bg-warning text-dark">{{ (ver.forensic_score or 80.0)|round(1) }}</span></td>
+                            <td>16-patch noise variance, edge gradient & ELA</td>
+                        </tr>
+                        <tr>
+                            <td>Template Similarity</td>
+                            <td>10%</td>
+                            <td><span class="badge bg-success">{{ (ver.template_score or 85.0)|round(1) }}</span></td>
+                            <td>ImageHash perceptual & difference hash comparison</td>
+                        </tr>
+                        <tr>
+                            <td>Metadata Forensics</td>
+                            <td>5%</td>
+                            <td><span class="badge bg-secondary">{{ (ver.metadata_score or 80.0)|round(1) }}</span></td>
+                            <td>EXIF / PDF authoring software detection</td>
+                        </tr>
+                        <tr>
+                            <td>Issuer & Cross-Field Matching</td>
+                            <td>35%</td>
+                            <td><span class="badge bg-primary">{{ ver.issuer_status or 'UNAVAILABLE' }}</span></td>
+                            <td>Qr barcode lookup against authoritative registry</td>
+                        </tr>
+                    </tbody>
+                </table>
             </div>
         </div>
-
-        <!-- Document Details -->
-        <h5 class="fw-bold mb-3 border-start border-4 border-primary ps-2">Document Overview</h5>
-        <div class="row mb-4">
-            <div class="col-sm-6">
-                <p class="mb-1"><span class="text-muted">File Name:</span> document_551.pdf</p>
-                <p class="mb-1"><span class="text-muted">Document Type:</span> Degree Certificate</p>
-            </div>
-            <div class="col-sm-6">
-                <p class="mb-1"><span class="text-muted">Risk Score:</span> <strong class="text-warning">45/100</strong></p>
-                <p class="mb-1"><span class="text-muted">Status:</span> <strong class="text-warning">MANUAL REVIEW REQUIRED</strong></p>
-            </div>
-        </div>
-
-        <!-- AI Explanation -->
-        <h5 class="fw-bold mb-3 border-start border-4 border-info ps-2">Executive Summary (Explainable AI)</h5>
-        <div class="bg-light p-3 rounded mb-4 border">
-            <p class="mb-0">The document shows strong structural similarity to the registered template. However, the certificate number extracted via OCR does not match the issuer record in the QR code. Additionally, minor compression artifacts (ELA) were detected near the date region. The document should undergo manual verification to confirm the data mismatch.</p>
-        </div>
-
-        <!-- Forensic Scores -->
-        <h5 class="fw-bold mb-3 border-start border-4 border-secondary ps-2">Forensic Analysis Sub-scores</h5>
-        <table class="table table-bordered mb-4">
-            <thead class="table-light">
-                <tr>
-                    <th>Analysis Layer</th>
-                    <th>Score</th>
-                    <th>Finding</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr>
-                    <td>Image Quality</td>
-                    <td class="text-success">98/100</td>
-                    <td>Sufficient resolution for analysis.</td>
-                </tr>
-                <tr>
-                    <td>OCR & Text</td>
-                    <td class="text-success">92/100</td>
-                    <td>High confidence extraction.</td>
-                </tr>
-                <tr>
-                    <td>Image Forensics</td>
-                    <td class="text-warning">72/100</td>
-                    <td>Minor anomaly in Region A (Date).</td>
-                </tr>
-                <tr>
-                    <td>Template Layout</td>
-                    <td class="text-success">89/100</td>
-                    <td>Matches Template v2024.</td>
-                </tr>
-            </tbody>
-        </table>
-
-        <!-- Authenticity Checks -->
-        <h5 class="fw-bold mb-3 border-start border-4 border-dark ps-2">Authenticity Checks</h5>
-        <ul class="list-group mb-5">
-            <li class="list-group-item d-flex justify-content-between align-items-center">
-                QR / Barcode
-                <span class="badge bg-success rounded-pill">DECODED</span>
-            </li>
-            <li class="list-group-item d-flex justify-content-between align-items-center">
-                Issuer Verification
-                <span class="badge bg-danger rounded-pill">DATA MISMATCH</span>
-            </li>
-            <li class="list-group-item d-flex justify-content-between align-items-center">
-                Digital Signature
-                <span class="badge bg-secondary rounded-pill">UNAVAILABLE</span>
-            </li>
-        </ul>
-
-        <!-- Footer -->
-        <div class="text-center mt-5 pt-3 border-top text-muted small">
-            <p class="mb-0">Generated by DocVerify Universal Engine v1.0. This report provides forensic evidence and is not a definitive legal judgment.</p>
-        </div>
-
     </div>
 </div>
-
-<style>
-    @media print {
-        body * {
-            visibility: hidden;
-        }
-        #reportCard, #reportCard * {
-            visibility: visible;
-        }
-        #reportCard {
-            position: absolute;
-            left: 0;
-            top: 0;
-            width: 100%;
-            border: none !important;
-            box-shadow: none !important;
-        }
-    }
-</style>
 {% endblock %}

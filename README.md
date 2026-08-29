@@ -1,52 +1,115 @@
-# DocVerify Universal
+# DocVerify Universal – Upgraded Document Forensics Pipeline
 
-AI-Powered Document Forensics, Integrity & Authenticity Verification.
+DocVerify Universal is an enterprise-grade document authenticity verification and forensic analysis platform. It inspects digital and physical documents (PDF, PNG, JPG, JPEG, WEBP) across multiple forensic layers, performing evidence fusion, ML inference, and explainable AI scoring to detect potential manipulation or digital forgery.
 
-## Overview
-DocVerify Universal is a full-stack document verification platform that combines Image Quality Analysis, OCR, Image Forensics, QR/Barcode Decoding, Issuer Verification, and an Evidence Fusion Engine to determine document authenticity and provide an Explainable AI summary.
+---
 
-## Project Structure
-- `app.py`: Main Flask application.
-- `backend/`: Core business logic, forensic analysis, OCR, AI integration, and database models.
-- `frontend/`: HTML, CSS, and JS for the UI (Bootstrap 5).
-- `uploads/` & `processed/`: Storage for ingested documents.
+## Forensic Pipeline Architecture
 
-## Requirements
-- Python 3.11+
-- Tesseract OCR (Must be installed on the system and added to PATH)
-- (Optional) Claude API Key
+```text
+UPLOAD
+   ↓
+FILE VALIDATION
+   ↓
+IMAGE / PDF ANALYSIS
+   ↓
+OCR
+ ┌─┴─────────┐
+Tesseract  EasyOCR
+ └─┬─────────┘
+   ↓
+OCR CONSISTENCY
+   ↓
+QR / BARCODE
+   ↓
+TYPOGRAPHY FORENSICS
+   ↓
+PDF FORENSICS
+   ↓
+IMAGE FORENSICS
+   ↓
+METADATA FORENSICS
+   ↓
+TEMPLATE SIMILARITY
+   ↓
+CROSS-FIELD VALIDATION
+   ↓
+ISSUER VERIFICATION
+   ↓
+EVIDENCE FUSION
+   ↓
+TRUST / RISK SCORE
+   ↓
+EXPLAINABLE RESULT
+```
 
-## Setup & Installation
+---
 
-1. **Clone/Navigate to the repository**
-   ```bash
-   cd docverify-universal
-   ```
+## New Capabilities & Forensic Signal Layers
 
-2. **Install Python Dependencies**
-   ```bash
-   pip install -r requirements.txt
-   ```
+1. **Typography & Font Forensics (`backend/forensic/typography.py`)**
+   - PDF font extraction using **PyMuPDF** (`fitz`) and **FontTools**.
+   - Inspects font families, names, sizes, styles (bold/italic), font consistency across key-value fields, and font embedding.
+2. **PDF Structural Forensics (`backend/forensic/pdf_forensics.py`)**
+   - Page dimensions, text blocks, text positions, embedded images & dimensions.
+   - Creation/modification dates, authoring software detection, text/image layer stream differences.
+3. **Advanced Image Forensics (`backend/forensic/image_analysis.py`)**
+   - 16-patch regional noise variance check (Laplacian variance).
+   - Edge gradient sharpness around text/signatures/seals/photos.
+   - Texture analysis via Local Binary Patterns (**scikit-image**).
+   - Structural similarity (**SSIM**) comparison against trusted templates.
+   - Error Level Analysis (**ELA**) for JPEG re-compression anomalies.
+4. **ImageHash Template Comparison (`backend/forensic/template_matching.py`)**
+   - Perceptual hash (`phash`) and difference hash (`dhash`) layout comparison using **ImageHash**.
+5. **Dual OCR Verification (`backend/ocr/easyocr_service.py` & `backend/ocr/extract.py`)**
+   - Runs **Tesseract OCR** and **EasyOCR** concurrently.
+   - Compares extracted key fields (Name, Register No, Cert No, Date, Course, Grade) and flags OCR disagreement warnings.
+6. **Metadata Forensics (`backend/forensic/metadata.py`)**
+   - EXIF and PDF header metadata inspection.
+   - Identifies photo editing software (Photoshop, Canva, GIMP, Illustrator) and optional **ExifTool** integration.
+7. **Configurable Evidence Fusion & ML Architecture (`backend/scoring/`, `backend/ai/`)**
+   - Configurable weights in `backend/scoring/config.py`.
+   - Generates **Trust Score** (0-100), **Risk Score** (0-100), and status (`GENUINE`, `SUSPICIOUS`, `HIGH RISK`).
+   - Scikit-Learn feature vector model wrapper with graceful fallback.
+8. **Explainable AI Result Engine (`backend/ai/claude.py`)**
+   - Transparent, numbered observations for all anomalies.
+   - Cautious AI indicators: *"Potentially AI-generated or digitally manipulated"*.
 
-3. **Environment Setup**
-   Copy `.env.example` to `.env` and fill in your keys (e.g., Claude API Key).
-   ```bash
-   cp .env.example .env
-   ```
+---
 
-4. **Initialize the Database**
-   This script creates the SQLite database and populates it with Mock Issuer Data for testing.
-   ```bash
-   python init_db.py
-   ```
+## Installation & Setup
 
-5. **Run the Application**
-   ```bash
-   python app.py
-   ```
-   Access the dashboard at `http://127.0.0.1:5000`
+### 1. Requirements
 
-## Demo Scenarios Supported
-- **Genuine Certificates:** Will pass layout and OCR checks, and match against mock issuer QR databases.
-- **Data Mismatches:** If a QR code is valid but the OCR extracted name does not match the issuer database, the fusion engine will heavily penalize the document and flag for manual review.
-- **Image Manipulation:** The backend includes a mock Error Level Analysis (ELA) check that affects the forensic sub-score.
+Ensure Python 3.9+ is installed along with Tesseract OCR.
+
+### 2. Install Python Dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+Installed packages include:
+- `Flask`, `Flask-CORS`, `SQLAlchemy`, `Werkzeug`
+- `fonttools`
+- `PyMuPDF` (`fitz`)
+- `scikit-image`
+- `ImageHash`
+- `scikit-learn`
+- `easyocr`
+- `numpy`
+- `opencv-python`
+- `Pillow`
+- `pytesseract`
+- `pyzbar`
+- `anthropic`
+- `python-dotenv`
+
+### 3. Initialize Database & Run Server
+
+```bash
+python init_db.py
+python app.py
+```
+
+Access the application at `http://127.0.0.1:5000`.

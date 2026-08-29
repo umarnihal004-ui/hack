@@ -15,14 +15,17 @@ def create_app(config_class=Config):
     os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
     os.makedirs(app.config['PROCESSED_FOLDER'], exist_ok=True)
 
+    # Custom Jinja filter for extracting file basenames
+    app.jinja_env.filters['basename'] = lambda p: os.path.basename(p) if p else ''
+
     from backend.database.models import db
     db.init_app(app)
     
     with app.app_context():
         db.create_all()
+
     from backend.routes.api import api_bp
     app.register_blueprint(api_bp, url_prefix='/api')
-    
     
     @app.route('/')
     def index():
@@ -55,6 +58,10 @@ def create_app(config_class=Config):
         from backend.database.models import VerificationResult
         ver = VerificationResult.query.filter_by(verification_id=verification_id).first()
         return render_template('report.html', verification_id=verification_id, ver=ver)
+
+    @app.route('/uploads/<path:filename>')
+    def serve_upload(filename):
+        return send_from_directory(app.config['UPLOAD_FOLDER'], filename)
 
     @app.route('/static/<path:filename>')
     def custom_static(filename):

@@ -28,21 +28,25 @@ class VerificationResult(db.Model):
     document_id = db.Column(db.Integer, db.ForeignKey('document.id'), nullable=False)
     
     # Forensic Scores (0-100)
+    trust_score = db.Column(db.Float)
+    overall_risk_score = db.Column(db.Float)
     ocr_score = db.Column(db.Float)
     layout_score = db.Column(db.Float)
     forensic_score = db.Column(db.Float)
+    typography_score = db.Column(db.Float)
+    pdf_score = db.Column(db.Float)
     template_score = db.Column(db.Float)
     metadata_score = db.Column(db.Float)
     
     # Authenticity Statuses
-    issuer_status = db.Column(db.String(50)) # VERIFIED, NOT_FOUND, MISMATCH
+    issuer_status = db.Column(db.String(50)) # VERIFIED, NOT_FOUND, MISMATCH, UNAVAILABLE
     signature_status = db.Column(db.String(50)) # VALID, INVALID, UNAVAILABLE
     qr_status = db.Column(db.String(50)) # DECODED, MISMATCH, UNAVAILABLE
     
     # Final Result
-    overall_risk_score = db.Column(db.Float)
-    system_status = db.Column(db.String(50)) # VERIFIED, MANUAL_REVIEW, HIGH_RISK, VISUALLY_CONSISTENT
+    system_status = db.Column(db.String(50)) # GENUINE, SUSPICIOUS, HIGH RISK
     ai_explanation = db.Column(db.Text)
+    evidence_json = db.Column(db.Text) # Complete JSON string of all forensic evidence
     
     # Human Review
     human_decision = db.Column(db.String(50))
